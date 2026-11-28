@@ -57,6 +57,9 @@ const fixedDb = initDb('fixed_app', true);
 function sendWithNav(res, htmlPath, activeMode) {
   let html = fs.readFileSync(htmlPath, 'utf8');
   if (activeMode !== 'pentest') {
+    html = html.replace(/(src|href)=(["'])(?:\.\/|\/)?src\//gi, `$1=$2/${activeMode}/src/`);
+  }
+  if (activeMode !== 'pentest') {
     html = html.replace(/<body([^>]*)>/i, '<body$1><script>if(location.pathname==="/vulnerable"||location.pathname==="/fixed"){history.replaceState(null,"","/");}</script>');
   }
   const bar = `
@@ -289,10 +292,10 @@ app.use((req, res, next) => {
     return pentestApp(req, res, next);
   }
   const ref = req.get('referer') || '';
-  if (ref.includes('/vulnerable') || (!ref && req.cookies.portal_ctx === 'vulnerable')) {
+  if (ref.includes('/vulnerable') || req.cookies.portal_ctx === 'vulnerable') {
     return vulnApp(req, res, next);
   }
-  if (ref.includes('/fixed') || (!ref && req.cookies.portal_ctx === 'fixed')) {
+  if (ref.includes('/fixed') || req.cookies.portal_ctx === 'fixed') {
     return fixedApp(req, res, next);
   }
   return pentestApp(req, res, next);

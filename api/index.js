@@ -56,6 +56,9 @@ const fixedDb = initDb('fixed_app', true);
 
 function sendWithNav(res, htmlPath, activeMode) {
   let html = fs.readFileSync(htmlPath, 'utf8');
+  if (activeMode !== 'pentest') {
+    html = html.replace(/<body([^>]*)>/i, '<body$1><script>if(location.pathname==="/vulnerable"||location.pathname==="/fixed"){history.replaceState(null,"","/");}</script>');
+  }
   const bar = `
   <div id="portfolio-nav" style="position:sticky;top:0;z-index:99999;background:#0f172a;color:#f8fafc;padding:8px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-family:system-ui,sans-serif;font-size:13px;border-bottom:1px solid #334155;">
     <div style="font-weight:700;">Web Security Assessment &amp; Remediation Lab</div>

@@ -56,10 +56,10 @@ const fixedDb = initDb('fixed_app', true);
 
 function sendWithNav(res, htmlPath, activeMode) {
   let html = fs.readFileSync(htmlPath, 'utf8');
-  if (activeMode !== 'pentest') {
+  if (true) {
     html = html.replace(/(src|href)=(["'])(?:\.\/|\/)?src\//gi, `$1=$2/${activeMode}/src/`);
   }
-  if (activeMode !== 'pentest') {
+  if (true) {
     html = html.replace(/<body([^>]*)>/i, '<body$1><script>if(location.pathname==="/vulnerable"||location.pathname==="/fixed"){history.replaceState(null,"","/");}</script>');
   }
   const bar = `
@@ -72,7 +72,7 @@ function sendWithNav(res, htmlPath, activeMode) {
     </div>
   </div>`;
   html = html.replace(/<body([^>]*)>/i, `<body$1>${bar}`);
-  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store'); res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.send(html);
 }
 
@@ -276,6 +276,7 @@ app.use('/vendor', express.static(path.join(ROOT, 'pentest_tool', 'node_modules'
 
 app.use('/vendor', (req, res) => res.status(404).send('Not found'));
 
+app.use('/pentest', pentestApp);
 app.use('/vulnerable', (req, res, next) => {
   res.cookie('portal_ctx', 'vulnerable', { path: '/' });
   vulnApp(req, res, next);

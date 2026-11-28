@@ -1,43 +1,45 @@
-# Team2_CUIATK_Web - Web Security Assessment & Remediation Lab
+# SecForge — Web Security Assessment & Remediation Lab
 
-## Folder Structure
-- vulnerable_app/ : Intentionally vulnerable portal (Port 5000)
-- fixed_app/      : Remediated secure portal with all 5 fixes (Port 5000)
-- pentest_tool/   : Browser-based security verification tool (Port 5001)
-- evidence/       : Before/after JSON & CSV reports, screenshots, and report.md
-- requirements.txt: Runtime and package dependencies
+**Live Interactive Demo:** [https://secforge-mu.vercel.app](https://secforge-mu.vercel.app)
 
-## Setup, Seed/Reset & Run Commands
-1. Start Vulnerable Portal (Port 5000):
-   cd vulnerable_app
-   npm install
-   node seed.js
-   node server.js
+An interactive full-stack Application Security lab featuring an intentionally vulnerable employee portal, a hardened production counterpart, and a browser-based automated security verification suite.
 
-2. Start Security Verification Tool (in a second terminal on Port 5001):
-   cd pentest_tool
-   npm install
-   node server.js
-   Open http://127.0.0.1:5001 in your browser.
+---
 
-3. Stop vulnerable_app (Ctrl+C) and Start Fixed Portal (Port 5000):
-   cd fixed_app
-   npm install
-   node seed.js
-   node server.js
+## Architecture & Live Modes
 
-## Dummy Competition Accounts
-- alice / alice123 (role: user, ID: 1)
-- bob / bob123 (role: user, ID: 2)
-- admin / admin123 (role: admin, ID: 3)
+All three environments are unified behind a single serverless Express router and accessible from the top navigation bar on the live deployment:
 
-## Controlled Lab Test Inputs (V1-V5)
-- V1 SQL Injection (/api/login): username = admin' -- , password = anything
-- V2 Auth Bypass (/api/quick-login): username = bob , password = (blank)
-- V3 Privilege Escalation (/api/admin): signed in as alice, request /api/admin?role=admin
-- V4 IDOR (/api/profile/:id): signed in as alice (ID 1), request /api/profile/2
-- V5 Reflected XSS (/search?q=): <span id=xss-probe>XSS_MARKER</span>
+1. **Verification Suite (`/`)** — Automated HTTP exploit runner that executes vulnerability checks (`V1`–`V5`), validates session and DOM markers, compares Before/After states, and exports audit logs as JSON or CSV.
+2. **Vulnerable Portal (`/vulnerable`)** — Baseline employee workspace containing five intentional OWASP Top 10 / CWE flaws.
+3. **Hardened Portal (`/fixed`)** — Remediated portal implementing parameterized queries, salted `scrypt` password hashing, server-side RBAC, object-level ownership checks, and JSX output escaping.
 
-## Known Limitations
-- This is a local educational security lab bound strictly to 127.0.0.1.
-- Passing these five checks does not make the application production-secure; production deployments also require HTTPS/TLS, CSRF tokens, rate limiting, persistent session stores, and CSP headers.
+---
+
+## Demo Accounts
+
+| Username | Password | Role | Purpose |
+| :--- | :--- | :--- | :--- |
+| `alice` | `alice123` | `user` | Standard employee account for IDOR and privilege escalation tests |
+| `bob` | `bob123` | `user` | Target account (`id: 2`) for horizontal IDOR testing |
+| `admin` | `admin123` | `admin` | Privileged administrator account |
+
+---
+
+## Vulnerability & Remediation Matrix
+
+| ID | Vulnerability | CWE | Endpoint | Exploit Vector | Remediation |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **V1** | SQL Injection | CWE-89 | `POST /api/login` | `admin' --` | Parameterized SQLite prepared statements |
+| **V2** | Authentication Bypass | CWE-287 | `POST /api/quick-login` | Blank password login | Unified `scrypt` password verification (`timingSafeEqual`) |
+| **V3** | Privilege Escalation | CWE-269 | `GET /api/admin` | `?role=admin` query override | Strict server-side session role enforcement (`u.role !== 'admin'`) |
+| **V4** | Broken Object Level Auth (IDOR) | CWE-639 | `GET /api/profile/:id` | Accessing `/api/profile/2` as `alice` | Ownership and admin authorization check (`u.id !== targetId`) |
+| **V5** | Reflected Cross-Site Scripting | CWE-79 | `GET /search?q=` | `<span id=xss-probe>XSS_MARKER</span>` | Removed `dangerouslySetInnerHTML`; safe React JSX text escaping |
+
+---
+
+## Tech Stack
+
+* **Frontend:** React 18, Babel Standalone, HTML5/CSS3
+* **Backend:** Node.js 22, Express 5, `node:sqlite`, `crypto` (`scrypt`)
+* **Deployment:** Vercel Serverless Functions

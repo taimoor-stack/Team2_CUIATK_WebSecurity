@@ -64,7 +64,7 @@ function sendWithNav(res, htmlPath, activeMode) {
   }
   const bar = `
   <div id="portfolio-nav" style="position:sticky;top:0;z-index:99999;background:#0f172a;color:#f8fafc;padding:8px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-family:system-ui,sans-serif;font-size:13px;border-bottom:1px solid #334155;">
-    <div style="font-weight:700;">Web Security Assessment &amp; Remediation Lab</div>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;"><span style="font-weight:700;">Web Security Assessment &amp; Remediation Lab</span><span style="background:#1e293b;color:#cbd5e1;border:1px solid #334155;padding:3px 9px;border-radius:999px;font-size:12px;">Demo Logins: <strong style="color:#f8fafc;">alice / alice123</strong> · <strong style="color:#f8fafc;">bob / bob123</strong> · <strong style="color:#f8fafc;">admin / admin123</strong></span></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <a href="/" style="padding:4px 10px;border-radius:6px;text-decoration:none;color:#fff;background:${activeMode === 'pentest' ? '#2563eb' : '#1e293b'};">1. Verification Suite</a>
       <a href="/vulnerable" style="padding:4px 10px;border-radius:6px;text-decoration:none;color:#fff;background:${activeMode === 'vulnerable' ? '#dc2626' : '#1e293b'};">2. Vulnerable Portal</a>

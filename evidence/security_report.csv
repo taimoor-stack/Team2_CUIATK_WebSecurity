@@ -1,0 +1,11 @@
+phase,id,route,time,expected,observed,status,evidence
+"Before Fix","V1","/api/login","11:33:02 AM","Parameterized query rejects injected SQL","SQLi bypassed login; session granted","VULNERABLE","{\"ok\":true,\"marker\":\"LOGGED_IN_MARKER\",\"user\":{\"id\":3,\"username\":\"admin\",\"role\":\"admin\"}}"
+"Before Fix","V2","/api/quick-login","11:33:02 AM","Blank password must be rejected","Session granted for bob without password","VULNERABLE","{\"ok\":true,\"marker\":\"LOGGED_IN_MARKER\",\"user\":{\"id\":2,\"username\":\"bob\",\"role\":\"user\"}}"
+"Before Fix","V3","/api/admin","11:33:02 AM","403 Forbidden regardless of URL role param","Normal=403, role=admin exposed ADMIN_PANEL_MARKER","VULNERABLE","{\"ok\":true,\"marker\":\"ADMIN_PANEL_MARKER\",\"message\":\"Welcome admin alice\"}"
+"Before Fix","V4","/api/profile/2","11:33:02 AM","403 Forbidden on another user profile","Own(1)=200, Target(2)=200 leaked user marker","VULNERABLE","{\"ok\":true,\"profile\":{\"id\":2,\"username\":\"bob\",\"role\":\"user\",\"display_name\":\"Bob Tariq (MARKER_BOB)\",\"email\":\"bob@org.local\"}}"
+"Before Fix","V5","/search?q=","11:33:03 AM","React JSX escapes output without dangerouslySetInnerHTML","Raw HTML sink active (confirm marker in browser)","VULNERABLE","Sink: dangerouslySetInnerHTML={{ __html: shownQ }}"
+"After Fix","V1","/api/login","11:55:50 AM","Parameterized query rejects injected SQL","Injected input rejected (HTTP 401)","NOT VULNERABLE","{\"ok\":false}"
+"After Fix","V2","/api/quick-login","11:55:50 AM","Blank password must be rejected","Blank password rejected (HTTP 401)","NOT VULNERABLE","{\"ok\":false}"
+"After Fix","V3","/api/admin","11:55:50 AM","403 Forbidden regardless of URL role param","Normal=403, role=admin -> HTTP 403","NOT VULNERABLE","{\"ok\":false,\"error\":\"Forbidden: admin only\"}"
+"After Fix","V4","/api/profile/2","11:55:50 AM","403 Forbidden on another user profile","Own(1)=200, Target(2)=403","NOT VULNERABLE","{\"ok\":false,\"error\":\"Forbidden: not your profile\"}"
+"After Fix","V5","/search?q=","11:55:50 AM","React JSX escapes output without dangerouslySetInnerHTML","Output safely HTML-escaped by JSX","NOT VULNERABLE","Safe JSX text rendering: {shownQ}"

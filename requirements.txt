@@ -1,0 +1,7 @@
+# Runtime & Package Requirements (Offline Local Execution)
+Node.js >= 22.0.0 (built-in node:sqlite)
+express@^4.21.2
+cookie-parser@^1.4.7
+react@18.3.1 (local node_modules)
+react-dom@18.3.1 (local node_modules)
+@babel/standalone@^7.26.0 (local node_modules)

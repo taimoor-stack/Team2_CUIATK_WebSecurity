@@ -268,6 +268,8 @@ app.use('/vendor', express.static(path.join(ROOT, 'node_modules')));
 app.use('/vendor', express.static(path.join(ROOT, 'vulnerable_app', 'node_modules')));
 app.use('/vendor', express.static(path.join(ROOT, 'pentest_tool', 'node_modules')));
 
+app.use('/vendor', (req, res) => res.status(404).send('Not found'));
+
 app.use('/vulnerable', (req, res, next) => {
   res.cookie('portal_ctx', 'vulnerable', { path: '/' });
   vulnApp(req, res, next);

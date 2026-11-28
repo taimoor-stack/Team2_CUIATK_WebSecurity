@@ -2,7 +2,7 @@
   "version": 2,
   "functions": {
     "api/index.js": {
-      "includeFiles": "{vulnerable_app,fixed_app,pentest_tool}/**"
+      "includeFiles": "{vulnerable_app,fixed_app,pentest_tool,node_modules/react,node_modules/react-dom,node_modules/@babel}/**"
     }
   },
   "rewrites": [
